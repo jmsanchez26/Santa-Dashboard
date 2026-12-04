@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North Pole Operations Center</title>
+<style>
+  :root{
+    --red:#a3202f; --red-d:#6e1220; --green:#0f2a22; --green-l:#1d4a3c;
+    --gold:#f2c14e; --lime:#5ce12b; --cream:#f7dfb7; --ink:#2b1a10;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    color:#fff;min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% 0%,#274a78 0%,#13243f 45%,#0a1224 100%) fixed;
+    overflow-x:hidden;
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:50}
+  header{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:14px 28px;
+    background:linear-gradient(#0b1b30,#0b1b30cc);
+    border-bottom:3px solid var(--gold);
+    position:relative;
+  }
+  header::after{ /* village silhouette */
+    content:"";position:absolute;left:0;right:0;bottom:-30px;height:30px;
+    background:
+      linear-gradient(135deg,transparent 50%,#0b1b30 50%) 0 0/36px 30px repeat-x;
+    opacity:.8;
+  }
+  h1{font-size:1.4rem;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 0 #000a}
+  h1 small{display:block;font-size:.65rem;color:var(--gold);letter-spacing:.3em}
+  .stamp{
+    border:4px solid #e0283c;color:#e0283c;font-weight:900;letter-spacing:.12em;
+    padding:4px 14px;transform:rotate(-4deg);font-size:1.1rem;
+    text-shadow:0 0 8px #e0283c66;background:#0006;
+  }
+  .shell{display:grid;grid-template-columns:220px 1fr;align-items:start}
+  .side{
+    position:sticky;top:0;align-self:stretch;
+    padding:48px 12px 20px;display:flex;flex-direction:column;gap:10px;
+    background:linear-gradient(180deg,#0b1b30cc,#0b1b3099);
+    border-right:2px solid #f2c14e55;
+  }
+  .side button{
+    display:flex;align-items:center;gap:14px;width:100%;min-height:58px;
+    padding:10px 14px;border-radius:14px;border:2px solid transparent;
+    background:#ffffff0d;color:#cfe0ff;font:inherit;font-weight:800;
+    letter-spacing:.06em;text-transform:uppercase;font-size:.85rem;text-align:left;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .side button .ni{font-size:1.6rem;width:34px;text-align:center}
+  .side button:hover{background:#ffffff1c}
+  .side button.on{color:#2b1a10;background:linear-gradient(#ffd877,var(--gold));border-color:#fff6;box-shadow:0 0 14px #f2c14e66}
+  @media(max-width:900px){
+    .shell{grid-template-columns:92px 1fr}
+    .side{padding:48px 8px 20px}
+    .side button{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px;font-size:.62rem;text-align:center;letter-spacing:.03em}
+    .side button .ni{width:auto}
+  }
+  .lock{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:#050c1acc;backdrop-filter:blur(4px);padding:20px}
+  .lock.show{display:flex}
+  .lock .box{
+    width:min(380px,100%);text-align:center;padding:26px 24px;border-radius:18px;
+    background:linear-gradient(160deg,var(--green-l),var(--green));
+    border:3px solid var(--gold);box-shadow:0 20px 60px #000c;
+  }
+  .lock h3{font-size:1.3rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .lock p{color:#cfe0ff;margin-bottom:16px;font-size:.95rem}
+  .lock input{
+    width:100%;font:inherit;font-size:1.8rem;letter-spacing:.5em;text-align:center;
+    padding:12px;border-radius:12px;border:3px solid #6fae98;background:#0b1b30;color:#fff;outline:none;
+  }
+  .lock input:focus{border-color:var(--gold)}
+  .lock .err{height:22px;margin-top:8px;color:#ff8a94;font-weight:800}
+  .lock .btns{display:flex;gap:12px;margin-top:8px}
+  .lock .btns button{flex:1;min-height:52px;border-radius:12px;font:inherit;font-weight:900;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border:2px solid #fff6}
+  .lock .go{background:linear-gradient(#a8ff6e,#45c11d);color:#0b3a05}
+  .lock .no{background:linear-gradient(var(--red),var(--red-d));color:#fff}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  main{
+    max-width:1400px;margin:44px auto 40px;padding:0 20px;
+    display:grid;grid-template-columns:1.25fr 1fr;gap:22px;
+  }
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .col{display:flex;flex-direction:column;gap:22px}
+
+  .panel{
+    background:linear-gradient(160deg,var(--green-l),var(--green) 60%);
+    border:3px solid #6fae98;border-radius:18px;
+    box-shadow:0 0 0 3px #0008,0 10px 30px #0008, inset 0 0 40px #0006;
+    overflow:hidden;
+  }
+  .panel h2{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 20px;font-size:1.25rem;letter-spacing:.06em;text-transform:uppercase;
+    text-shadow:0 2px 0 #0008;
+  }
+  .panel.red h2{background:linear-gradient(var(--red),var(--red-d));border-bottom:3px solid #0006}
+  .panel.red{border-color:#c96a74}
+  .panel h2 .ic{font-size:1.6rem}
+  .row{
+    display:flex;align-items:center;gap:14px;padding:11px 20px;
+    border-top:1px solid #ffffff22;font-size:1.05rem;font-weight:700;
+  }
+  .row .ic{width:34px;text-align:center;font-size:1.5rem}
+  .row .lbl{flex:1}
+  .row .val{color:var(--gold);font-variant-numeric:tabular-nums}
+  .good{color:var(--lime)!important;text-shadow:0 0 10px #5ce12b88}
+
+  /* countdown */
+  .countdown{
+    background:linear-gradient(var(--red),var(--red-d));
+    border:3px solid #c96a74;border-radius:18px;padding:14px 22px;
+    box-shadow:0 10px 30px #0008;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .countdown .big{font-size:2.4rem;font-weight:900;letter-spacing:.04em;text-shadow:0 3px 0 #0007}
+  .countdown .big b{color:var(--gold)}
+  .countdown .sub{font-variant-numeric:tabular-nums;color:#ffd9dc;font-weight:700}
+
+  .meter{flex:1;max-width:260px;height:20px;background:#0007;border:2px solid #ffffff55;border-radius:12px;overflow:hidden}
+  .meter i{display:block;height:100%;width:0;border-radius:10px;
+    background:linear-gradient(#9cff6a,#3cb81a);box-shadow:0 0 12px #5ce12b99;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+  .meter i.warn{background:linear-gradient(#ffe27a,#d9a21a);box-shadow:0 0 12px #f2c14e99}
+
+  /* observations */
+  .obs-head{display:flex;justify-content:space-between;padding:12px 20px;font-weight:900;letter-spacing:.08em;background:#0004;border-bottom:2px solid #ffffff22}
+  .kid{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:14px 20px;border-top:1px solid #ffffff22}
+  .kid h3{font-size:.95rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+  .kid ul{list-style:none;font-weight:700;line-height:1.55}
+  .kid li.ok::after{content:" ✓";color:#cfe}
+  .kid li.warn{color:#ffd27a}
+  .score{
+    min-width:92px;text-align:center;font-size:1.7rem;font-weight:900;color:#0b3a05;
+    padding:10px 6px;border-radius:12px;border:3px solid #ddd;
+    background:linear-gradient(#a8ff6e,#45c11d);box-shadow:0 0 16px #5ce12b66, inset 0 2px 0 #fff8;
+  }
+  .score.nice{font-size:1.15rem;min-width:110px;line-height:1.2}
+  .score.mid{background:linear-gradient(#ffe48a,#e0a820);color:#4a3200;box-shadow:0 0 16px #f2c14e66,inset 0 2px 0 #fff8}
+
+  /* gift rows */
+  .gift{display:grid;grid-template-columns:150px 1fr 56px;gap:12px;align-items:center;padding:11px 20px;border-top:1px solid #ffffff22;font-weight:800;font-size:1.05rem}
+  .gift .pct{text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
+  .panel.red .body{background:linear-gradient(160deg,#4a0d17,#2d0810)}
+
+  /* letter */
+  .letter{
+    background:
+      radial-gradient(circle at 20% 15%,#fff4dc,transparent 55%),
+      linear-gradient(160deg,#f7dcae,#e7b97a);
+    color:var(--ink);border-radius:10px;padding:22px 26px;position:relative;
+    box-shadow:0 10px 30px #000a, inset 0 0 40px #8a4f1a55;
+    border:3px solid #b4733a;
+    transform:rotate(-.6deg);
+  }
+  .letter h3{font-size:1.2rem;margin-bottom:8px}
+  .letter p{font-family:"Brush Script MT","Segoe Script",cursive;font-size:1.25rem;line-height:1.45}
+  .sig{font-family:"Brush Script MT","Segoe Script",cursive;font-size:2.6rem;color:#a3202f;text-align:right;margin-top:6px}
+  .wrap{padding:0}
+
+  footer{text-align:center;color:#9bb3d9;font-size:.8rem;padding-bottom:24px}
+  .blink{animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.45}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<header>
+  <h1><small>Elf Intelligence Division</small>🎅 North Pole Operations Center</h1>
+  <div class="stamp">ELVES ONLY</div>
+</header>
+
+<div class="lock" id="lock">
+  <form class="box" id="lockForm" autocomplete="off">
+    <h3>🔒 Elves Only</h3>
+    <p id="lockMsg">Enter the access code to continue.</p>
+    <input id="code" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Access code">
+    <div class="err" id="lockErr"></div>
+    <div class="btns"><button type="button" class="no" id="cancel">Cancel</button><button type="submit" class="go">Enter</button></div>
+  </form>
+</div>
+<div class="shell">
+<aside class="side" id="side">
+  <button class="on"><span class="ni">🎄</span><span>Preparation</span></button>
+  <button><span class="ni">📜</span><span>Santa Reports</span></button>
+  <button><span class="ni">🔨</span><span>Workshop</span></button>
+  <button><span class="ni">🦌</span><span>Sleigh Fleet</span></button>
+</aside>
+<div class="content">
+<main>
+  <!-- LEFT -->
+  <div class="col">
+    <div class="countdown">
+      <div class="big"><b id="days">--</b> DAYS UNTIL CHRISTMAS!</div>
+      <div class="sub" id="hms">--</div>
+    </div>
+
+    <section class="panel">
+      <div class="row" style="border-top:0"><span class="lbl">Assignment:</span><span class="val" id="assign"></span></div>
+      <div class="row"><span class="lbl">Mission Status:</span><span class="val good blink" style="font-size:1.5rem;font-weight:900">ACTIVE</span></div>
+      <div class="row"><span class="lbl">Next Report to Santa:</span><span class="val" id="nextReport">Tonight at Midnight</span></div>
+    </section>
+
+    <section class="panel">
+      <div class="obs-head"><span>OBSERVATIONS</span><span>CURRENT STATUS</span></div>
+      <div id="kids"></div>
+    </section>
+
+    <div class="letter">
+      <h3>🎅 December Mission is Officially Underway!</h3>
+      <p>Team,<br>Your assignment for the <span id="famName"></span> Family has begun! Please continue to monitor <span id="kidNames"></span>'s behavior, effort, kindness and Christmas spirit. Keep up the great work!</p>
+      <div class="sig">Santa</div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col">
+    <section class="panel">
+      <h2><span class="ic">🎅</span>Household Status</h2>
+      <div id="household"></div>
+    </section>
+
+    <section class="panel red">
+      <h2><span class="ic">🎁</span>Gift Preparation</h2>
+      <div class="body" id="gifts"></div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="ic">🧝</span>Elf Work Status</h2>
+      <div id="elf"></div>
+    </section>
+  </div>
+</main>
+<footer>Authorized elves only · Data refreshed live from the North Pole · <span id="clock"></span></footer>
+</div></div>
+
+<script>
+/* ====== EDIT ME ====== */
+const CONFIG = {
+  family: "Sanchez",                       // family surname
+  assignment: "December 2026",
+  christmas: new Date("2026-12-25T00:00:00"),  // local time
+  kids: [
+    { name:"Asher Ethan Sanchez", short:"Asher", score:95, notes:[["Good Big Brother",1],["Great At Multiplications",1],["Great Reader",1],["Doing Chores – needs improvement",0],["Listening – needs improvement",0]] },
+    { name:"Ellian May Sanchez", short:"Ellian", score:96, notes:[["Great Sister",1],["Great Singer and Dancer",1],["Great At Doing Things On Her Own",1],["Listening – needs improvement",0],["Sharing – needs improvement",0]] },
+  ],
+  household: [
+    ["🤝","Parent Cooperation","Excellent","good"],
+    ["👥","Sibling Arguments","3 today","warn"],
+    ["🛏️","Bedroom Cleanliness","Pending","warn"],
+    ["❤️","Christmas Spirit","Rising ↑","good"],
+    ["✨","Holiday Kindness","High","good"],
+  ],
+  gifts: [["Asher",92],["Ellian",87]],
+};
+/* ===================== */
+
+const $ = id => document.getElementById(id);
+$("assign").textContent = CONFIG.assignment;
+$("famName").textContent = CONFIG.family;
+$("kidNames").textContent = CONFIG.kids.map(k=>k.short).slice(0,-1).join(", ") + " and " + CONFIG.kids.at(-1).short;
+
+// kids
+$("kids").innerHTML = CONFIG.kids.map(k=>`
+  <div class="kid">
+    <div><h3>${k.name}</h3><ul>${k.notes.map(([t,ok])=>`<li class="${ok?'ok':'warn'}">${t}</li>`).join("")}</ul></div>
+    <div class="score nice">Nice List</div>
+  </div>`).join("");
+
+// household
+$("household").innerHTML = CONFIG.household.map(([i,l,v,c])=>
+  `<div class="row"><span class="ic">${i}</span><span class="lbl">${l}:</span><span class="val ${c==='good'?'good':''}">${v}</span></div>`).join("");
+
+// gifts
+$("gifts").innerHTML = CONFIG.gifts.map(([n,p])=>`
+  <div class="gift"><span>${n}'s Gifts</span>
+    <div class="meter"><i data-w="${p}" class="${p<80?'warn':''}"></i></div>
+    <span class="pct">${p}%</span></div>`).join("");
+setTimeout(()=>document.querySelectorAll(".meter i").forEach(i=>i.style.width=i.dataset.w+"%"),150);
+
+// elf stats (live-ish)
+const elf = { hours:8.0, coffee:1247, payroll:"Cookies ✓", emails:42, vacation:0, net:"Strong" };
+function renderElf(){
+  const rows = [
+    ["⏱️","Hours Worked",elf.hours.toFixed(1)+" hrs","",""],
+    ["☕","Coffee Consumption",elf.coffee.toLocaleString()+" cups","",""],
+    ["🍭","Elf Payroll",elf.payroll,"good",""],
+    ["✉️","Unread Emails from Santa",elf.emails,"",""],
+    ["📅","Vacation Requests",elf.vacation+" (denied)","warn",""],
+    ["📶","North Pole Connection",elf.net,"good",""],
+  ];
+  $("elf").innerHTML = rows.map(([i,l,v,c])=>
+    `<div class="row"><span class="ic">${i}</span><span class="lbl">${l}:</span><span class="val ${c==='good'?'good':''}">${v}</span></div>`).join("");
+}
+renderElf();
+setInterval(()=>{
+  elf.hours += 0.1; elf.coffee += Math.floor(Math.random()*4)+1;
+  if(Math.random()<.3) elf.emails++;
+  if(Math.random()<.1) elf.vacation++;
+  elf.net = Math.random()<.9 ? "Strong" : "Blizzard interference";
+  renderElf();
+}, 3000);
+
+// countdown + clocks
+function tick(){
+  const now = new Date(), d = CONFIG.christmas - now;
+  const days = Math.max(0, Math.ceil(d/864e5));
+  $("days").textContent = days;
+  const t = Math.max(0,d);
+  const h = Math.floor(t/36e5)%24, m = Math.floor(t/6e4)%60, s = Math.floor(t/1e3)%60;
+  $("hms").textContent = `${Math.floor(t/864e5)}d ${h}h ${m}m ${s}s to sleigh launch`;
+  const mid = new Date(now); mid.setHours(24,0,0,0);
+  const r = mid-now;
+  $("nextReport").textContent = `Tonight at Midnight (${Math.floor(r/36e5)}h ${Math.floor(r/6e4)%60}m)`;
+  $("clock").textContent = now.toLocaleTimeString();
+}
+tick(); setInterval(tick,1000);
+
+// side menu + password gate
+const ACCESS_CODE="1234";
+const btns=[...document.querySelectorAll("#side button")];
+let pending=null;
+const lock=$("lock"),code=$("code");
+function select(b){btns.forEach(x=>x.classList.remove("on"));b.classList.add("on")}
+function closeLock(){lock.classList.remove("show");code.value="";$("lockErr").textContent="";pending=null}
+btns.forEach((b,i)=>b.onclick=()=>{
+  if(i===0){select(b);return}            // Preparation is open
+  pending=b;$("lockMsg").textContent="Enter the access code for "+b.textContent.trim()+".";
+  lock.classList.add("show");setTimeout(()=>code.focus(),50);
+});
+$("lockForm").onsubmit=e=>{
+  e.preventDefault();
+  if(code.value===ACCESS_CODE){const b=pending;closeLock();select(b)}
+  else{
+    $("lockErr").textContent="Incorrect code. Try again.";code.value="";
+    const bx=$("lockForm");bx.classList.remove("shake");void bx.offsetWidth;bx.classList.add("shake");code.focus();
+  }
+};
+$("cancel").onclick=closeLock;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&lock.classList.contains("show"))closeLock()});
+
+// snow
+const c=$("snow"),x=c.getContext("2d");let W,H,flakes=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+size();addEventListener("resize",size);
+for(let i=0;i<110;i++)flakes.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.6+.8,v:Math.random()*.9+.3,s:Math.random()*Math.PI*2});
+(function snow(){
+  x.clearRect(0,0,W,H);x.fillStyle="#fffc";
+  for(const f of flakes){
+    f.y+=f.v;f.s+=.01;f.x+=Math.sin(f.s)*.5;
+    if(f.y>H){f.y=-5;f.x=Math.random()*W}
+    x.beginPath();x.arc(f.x%W,f.y,f.r,0,7);x.fill();
+  }
+  requestAnimationFrame(snow);
+})();
+</script>
+</body>
+</html>
