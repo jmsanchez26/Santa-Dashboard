@@ -210,7 +210,7 @@
   <div class="letter">
     <button class="x" id="msgX" aria-label="Close message">✕</button>
     <h3 id="msgTitle">🎅 A Letter from Santa</h3>
-    <p>Dear Elves,<br><br>Wonderful news! Ellie did a great job eating, and Santa is very proud of her! She is not in any danger of being on the Naughty List. Keep up the great work, Ellie!<br><br>Merry Christmas,</p>
+    <p><span id="msgBody">Dear Elves,<br><br>You did a great job this season, and Santa is very proud of every one of you! I expect you all back at work at the North Pole soon. Maybe, just maybe, I will allow you to work from home once a week.<br><br>Merry Christmas,</span></p>
     <div class="sig">Santa</div>
   </div>
 </div>
@@ -220,7 +220,7 @@
   <button><span class="ni">📜</span><span>Santa Reports</span></button>
   <button><span class="ni">🔨</span><span>Workshop</span></button>
   <button><span class="ni">🦌</span><span>Sleigh Fleet</span></button>
-  <button id="msgBtn" class="open"><span class="ni">✉️</span><span>Messages<span class="unread" id="unreadTxt">1 unread</span></span><span class="badge" id="badge">1</span></button>
+  <button id="msgBtn" class="open"><span class="ni">✉️</span><span>Messages<span class="unread" id="unreadTxt">No new messages</span></span><span class="badge hide" id="badge">1</span></button>
 </aside>
 <div class="content">
 <main>
@@ -378,9 +378,27 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&lock.classList.contains("sho
 // messages popup
 const msg=$("msg");
 function closeMsg(){msg.classList.remove("show")}
+// Scheduled message: appears at SHOW_AT, and only on the day it was scheduled
+const SHOW_AT=1796433957541, KEY="npoc-msg-1796433957541";
+const today=new Date(SHOW_AT).toDateString();
+let readMsg=localStorage.getItem(KEY)==="1";
+const letterEl=document.querySelector("#msg .letter");
+const emptyEl=document.createElement("p");
+emptyEl.textContent="No new messages right now.";
+function msgLive(){const n=Date.now();return n>=SHOW_AT && new Date(n).toDateString()===today}
+function refreshMsg(){
+  const unread=msgLive()&&!readMsg;
+  $("badge").classList.toggle("hide",!unread);
+  $("unreadTxt").textContent=unread?"1 unread":"No new messages";
+}
+refreshMsg();setInterval(refreshMsg,5000);
 $("msgBtn").onclick=()=>{
+  const live=msgLive();
+  [...letterEl.children].forEach(c=>{if(c.id!=="msgX")c.style.display=live?"":"none"});
+  emptyEl.style.display=live?"none":"";
+  if(!emptyEl.parentNode)letterEl.appendChild(emptyEl);
   msg.classList.add("show");
-  $("badge").classList.add("hide");$("unreadTxt").textContent="No unread";
+  if(live){readMsg=true;localStorage.setItem(KEY,"1");refreshMsg()}
 };
 $("msgX").onclick=closeMsg;
 msg.onclick=e=>{if(e.target===msg)closeMsg()};
