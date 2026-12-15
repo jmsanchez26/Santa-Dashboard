@@ -206,7 +206,7 @@
     <div class="btns"><button type="button" class="no" id="cancel">Cancel</button><button type="submit" class="go">Enter</button></div>
   </form>
 </div>
-<div class="msg" id="msg" role="dialog" aria-modal="true" aria-labelledby="msgTitle">
+<div class="msg" id="msg" role="dialog" aria-modal="true" aria-label="Messages from Santa">
   <div class="letter">
     <button class="x" id="msgX" aria-label="Close message">✕</button>
     <h3 id="msgTitle">🎅 A Letter from Santa</h3>
@@ -277,17 +277,17 @@ const CONFIG = {
   assignment: "December 2026",
   christmas: new Date("2026-12-25T00:00:00"),  // local time
   kids: [
-    { name:"Asher Ethan Sanchez", short:"Asher", score:95, notes:[["Good Big Brother",1],["Great At Multiplications",1],["Great Reader",1],["Doing Chores – needs improvement",0],["Listening – needs improvement",0]] },
-    { name:"Ellian May Sanchez", short:"Ellian", score:96, notes:[["Great Sister",1],["Great Singer and Dancer",1],["Great At Doing Things On Her Own",1],["Listening – needs improvement",0],["Sharing – needs improvement",0]] },
+    { name:"Asher Ethan Sanchez", short:"Asher", score:95, notes:[["Good Big Brother",1],["Great At Multiplications",1],["Great Reader",1],["Doing Chores – needs improvement (Dad had to change the pee pads)",0],["Listening – needs improvement (Dad had to tell him multiple times to do things)",0]] },
+    { name:"Ellian May Sanchez", short:"Ellian", score:96, notes:[["Great Sister",1],["Great Singer and Dancer",1],["Great At Doing Things On Her Own",1],["Listening – needs improvement (needs to listen at circle time)",0],["Sharing – needs improvement",0]] },
   ],
   household: [
     ["🤝","Parent Cooperation","Excellent","good"],
-    ["👥","Sibling Arguments","3 today","warn"],
-    ["🛏️","Bedroom Cleanliness","Pending","warn"],
+    ["👥","Sibling Arguments","0 today","warn"],
+    ["🛏️","Bedroom Cleanliness","Clean (Because of Dad)","good"],
     ["❤️","Christmas Spirit","Rising ↑","good"],
     ["✨","Holiday Kindness","High","good"],
   ],
-  gifts: [["Asher",92],["Ellian",87]],
+  gifts: [["Asher",95],["Ellian",92]],
 };
 /* ===================== */
 
@@ -304,8 +304,18 @@ $("kids").innerHTML = CONFIG.kids.map(k=>`
   </div>`).join("");
 
 // household
-$("household").innerHTML = CONFIG.household.map(([i,l,v,c])=>
-  `<div class="row"><span class="ic">${i}</span><span class="lbl">${l}:</span><span class="val ${c==='good'?'good':''}">${v}</span></div>`).join("");
+// Sibling Arguments: stays 0 until 4pm CST on Dec 15, 2026, then +1 every hour
+const SIB_START = new Date("2026-12-15T16:00:00-06:00");
+function sibCount(){
+  const t = Date.now() - SIB_START.getTime();
+  return t < 0 ? 0 : Math.floor(t / 3600000) + 1;
+}
+function renderHousehold(){
+  $("household").innerHTML = CONFIG.household.map(([i,l,v,c])=>
+    `<div class="row"><span class="ic">${i}</span><span class="lbl">${l}:</span><span class="val ${c==='good'?'good':''}">${l==="Sibling Arguments" ? sibCount()+" today" : v}</span></div>`).join("");
+}
+renderHousehold();
+setInterval(renderHousehold, 60000);
 
 // gifts
 $("gifts").innerHTML = CONFIG.gifts.map(([n,p])=>`
@@ -315,7 +325,9 @@ $("gifts").innerHTML = CONFIG.gifts.map(([n,p])=>`
 setTimeout(()=>document.querySelectorAll(".meter i").forEach(i=>i.style.width=i.dataset.w+"%"),150);
 
 // elf stats (live-ish)
-const elf = { hours:8.0, coffee:1247, payroll:"Cookies ✓", emails:42, vacation:0, net:"Strong" };
+// Santa emails = number of unread messages in the Messages menu (see refreshMsg)
+const santaEmailCount = () => { try { return liveMsgs().filter(isUnread).length } catch(e) { return 0 } };
+const elf = { hours:8.0, coffee:1247, payroll:"Cookies ✓", get emails(){ return santaEmailCount(); }, vacation:0, net:"Strong" };
 function renderElf(){
   const rows = [
     ["⏱️","Hours Worked",elf.hours.toFixed(1)+" hrs","",""],
@@ -331,7 +343,6 @@ function renderElf(){
 renderElf();
 setInterval(()=>{
   elf.hours += 0.1; elf.coffee += Math.floor(Math.random()*4)+1;
-  if(Math.random()<.3) elf.emails++;
   if(Math.random()<.1) elf.vacation++;
   elf.net = Math.random()<.9 ? "Strong" : "Blizzard interference";
   renderElf();
@@ -378,27 +389,41 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&lock.classList.contains("sho
 // messages popup
 const msg=$("msg");
 function closeMsg(){msg.classList.remove("show")}
-// Scheduled message: appears at SHOW_AT, and only on the day it was scheduled
-const SHOW_AT=1796433957541, KEY="npoc-msg-1796433957541";
-const today=new Date(SHOW_AT).toDateString();
-let readMsg=localStorage.getItem(KEY)==="1";
+// Messages list (newest first). dayOnly:true = only visible on the day it was scheduled.
+const MESSAGES=[
+  { id:"asher-ellie-bite-v3", showAt:new Date("2026-12-14T00:00:00-06:00").getTime(), dayOnly:false,
+    title:"🎅 A Letter from Santa",
+    body:"Dear Buddy and Pixie,<br><br>Please let Asher know I hope he is recovering well from his shoulder injury.<br><br>Buddy and Pixie, thank you for telling me that Ellie bit Asher on the shoulder. I hope Asher knows that it was not Ellie being mean. She just got too excited.<br><br>Let him know I'm proud of him for forgiving her. He is such a good brother.<br><br>Santa also wants Asher to know that it is okay when Ellie receives things and you do not. Please appreciate the items that you get. Mom and Dad will always be fair to both of you.<br><br>Santa will see you both soon!" },
+  { id:"msg-1796433957541", showAt:1796433957541, dayOnly:true,
+    title:"🎅 A Letter from Santa",
+    body:"Dear Elves,<br><br>You did a great job this season, and Santa is very proud of every one of you! I expect you all back at work at the North Pole soon. Maybe, just maybe, I will allow you to work from home once a week.<br><br>Merry Christmas," },
+];
+const keyOf=m=>"npoc-msg-"+m.id;
+const isLive=m=>{const n=Date.now();return n>=m.showAt&&(!m.dayOnly||new Date(n).toDateString()===new Date(m.showAt).toDateString())};
+const liveMsgs=()=>MESSAGES.filter(isLive);
+const isUnread=m=>localStorage.getItem(keyOf(m))!=="1";
 const letterEl=document.querySelector("#msg .letter");
-const emptyEl=document.createElement("p");
-emptyEl.textContent="No new messages right now.";
-function msgLive(){const n=Date.now();return n>=SHOW_AT && new Date(n).toDateString()===today}
 function refreshMsg(){
-  const unread=msgLive()&&!readMsg;
-  $("badge").classList.toggle("hide",!unread);
-  $("unreadTxt").textContent=unread?"1 unread":"No new messages";
+  const n=liveMsgs().filter(isUnread).length;
+  $("badge").textContent=n;
+  $("badge").classList.toggle("hide",!n);
+  renderElf();
+  const t=liveMsgs().length;
+  $("unreadTxt").textContent=n?n+" unread":t?t+" message"+(t>1?"s":"")+" – tap to read":"No new messages";
 }
 refreshMsg();setInterval(refreshMsg,5000);
 $("msgBtn").onclick=()=>{
-  const live=msgLive();
-  [...letterEl.children].forEach(c=>{if(c.id!=="msgX")c.style.display=live?"":"none"});
-  emptyEl.style.display=live?"none":"";
-  if(!emptyEl.parentNode)letterEl.appendChild(emptyEl);
+  const live=liveMsgs();
+  [...letterEl.children].forEach(c=>{if(c.id!=="msgX")c.remove()});
+  if(!live.length){const p=document.createElement("p");p.textContent="No new messages right now.";letterEl.appendChild(p)}
+  live.forEach((m,k)=>{
+    const d=document.createElement("div");
+    if(k)d.style.cssText="margin-top:20px;padding-top:16px;border-top:1px dashed #0003";
+    d.innerHTML=`<h3>${m.title}</h3><p>${m.body}</p><div class="sig">Santa</div>`;
+    letterEl.appendChild(d);
+  });
   msg.classList.add("show");
-  if(live){readMsg=true;localStorage.setItem(KEY,"1");refreshMsg()}
+  live.forEach(m=>localStorage.setItem(keyOf(m),"1"));refreshMsg();
 };
 $("msgX").onclick=closeMsg;
 msg.onclick=e=>{if(e.target===msg)closeMsg()};
