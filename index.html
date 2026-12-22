@@ -181,6 +181,9 @@
   }
   .letter h3{font-size:1.2rem;margin-bottom:8px}
   .letter p{font-family:"Brush Script MT","Segoe Script",cursive;font-size:1.25rem;line-height:1.45}
+  .memo h3{letter-spacing:.2em;border-bottom:2px solid #8a4f1a88;padding-bottom:6px}
+  .memo-head{font-size:.9rem;line-height:1.6;border-bottom:2px solid #8a4f1a88;padding-bottom:8px;margin-bottom:10px}
+  .memo-head b{display:inline-block;width:62px;letter-spacing:.08em}
   .sig{font-family:"Brush Script MT","Segoe Script",cursive;font-size:2.6rem;color:#a3202f;text-align:right;margin-top:6px}
   .wrap{padding:0}
 
@@ -242,9 +245,15 @@
       <div id="kids"></div>
     </section>
 
-    <div class="letter">
-      <h3>🎅 December Mission is Officially Underway!</h3>
-      <p>Team,<br>Your assignment for the <span id="famName"></span> Family has begun! Please continue to monitor <span id="kidNames"></span>'s behavior, effort, kindness and Christmas spirit. Keep up the great work!</p>
+    <div class="letter memo">
+      <h3>🎅 MEMO</h3>
+      <div class="memo-head">
+        <div><b>TO:</b> All Elves</div>
+        <div><b>FROM:</b> Santa Claus</div>
+        <div><b>DATE:</b> December 22, 2026</div>
+        <div><b>RE:</b> Final Days Before Christmas</div>
+      </div>
+      <p>Team,<br>We have 3 days until Christmas. It is important that every kid is showing Christmas spirit and is behaving and listening. We don't want to add anyone to the Naughty List at the last minute!</p>
       <div class="sig">Santa</div>
     </div>
   </div>
@@ -277,8 +286,8 @@ const CONFIG = {
   assignment: "December 2026",
   christmas: new Date("2026-12-25T00:00:00"),  // local time
   kids: [
-    { name:"Asher Ethan Sanchez", short:"Asher", score:95, notes:[["Good Big Brother",1],["Great At Multiplications",1],["Great Reader",1],["Doing Chores – needs improvement (Dad had to change the pee pads)",0],["Listening – needs improvement (Dad had to tell him multiple times to do things)",0]] },
-    { name:"Ellian May Sanchez", short:"Ellian", score:96, notes:[["Great Sister",1],["Great Singer and Dancer",1],["Great At Doing Things On Her Own",1],["Listening – needs improvement (needs to listen at circle time)",0],["Sharing – needs improvement",0]] },
+    { name:"Asher Ethan Sanchez", short:"Asher", score:95, notes:[["Good Big Brother",1],["Imaginary Play",1],["Great Reader",1],["Doing Chores – getting better",1],["Listening – needs improvement (Dad had to tell him multiple times to do things)",0],["Being Patient With His Sister – needs improvement",0]] },
+    { name:"Elliana May Sanchez", short:"Elliana", score:96, notes:[["Great Sister",1],["Great Singer and Dancer",1],["Great At Doing Things On Her Own",1],["Listening – needs improvement (needs to listen at circle time)",0],["Sharing – needs improvement",0],["Communicating Without Yelling – needs improvement",0]] },
   ],
   household: [
     ["🤝","Parent Cooperation","Excellent","good"],
@@ -287,14 +296,12 @@ const CONFIG = {
     ["❤️","Christmas Spirit","Rising ↑","good"],
     ["✨","Holiday Kindness","High","good"],
   ],
-  gifts: [["Asher",95],["Ellian",92]],
+  gifts: [["Asher",97],["Elliana",99]],
 };
 /* ===================== */
 
 const $ = id => document.getElementById(id);
 $("assign").textContent = CONFIG.assignment;
-$("famName").textContent = CONFIG.family;
-$("kidNames").textContent = CONFIG.kids.map(k=>k.short).slice(0,-1).join(", ") + " and " + CONFIG.kids.at(-1).short;
 
 // kids
 $("kids").innerHTML = CONFIG.kids.map(k=>`
@@ -304,11 +311,11 @@ $("kids").innerHTML = CONFIG.kids.map(k=>`
   </div>`).join("");
 
 // household
-// Sibling Arguments: stays 0 until 4pm CST on Dec 15, 2026, then +1 every hour
-const SIB_START = new Date("2026-12-15T16:00:00-06:00");
+// Sibling Arguments: stays 0 until 8am CST on Dec 23, 2026, then +1 every 2 hours
+const SIB_START = new Date("2026-12-23T08:00:00-06:00");
 function sibCount(){
   const t = Date.now() - SIB_START.getTime();
-  return t < 0 ? 0 : Math.floor(t / 3600000) + 1;
+  return t < 0 ? 0 : Math.floor(t / 7200000) + 1;
 }
 function renderHousehold(){
   $("household").innerHTML = CONFIG.household.map(([i,l,v,c])=>
@@ -391,12 +398,9 @@ const msg=$("msg");
 function closeMsg(){msg.classList.remove("show")}
 // Messages list (newest first). dayOnly:true = only visible on the day it was scheduled.
 const MESSAGES=[
-  { id:"proud-homework-school-v1", showAt:new Date("2026-12-15T00:00:00-06:00").getTime(), dayOnly:false,
+  { id:"last-day-wfh-v2", showAt:new Date("2026-12-22T00:00:00-06:00").getTime(), dayOnly:false,
     title:"🎅 A Letter from Santa",
-    body:"Dear Buddy and Pixie,<br><br>Santa is very proud of how you both behaved today!<br><br>Asher, Santa wants you to do a better job at remembering your homework.<br><br>Ellie, great job behaving at school today!<br><br>Santa will see you both soon!" },
-  { id:"asher-ellie-bite-v3", showAt:new Date("2026-12-14T00:00:00-06:00").getTime(), dayOnly:false,
-    title:"🎅 A Letter from Santa",
-    body:"Dear Buddy and Pixie,<br><br>Please let Asher know I hope he is recovering well from his shoulder injury.<br><br>Buddy and Pixie, thank you for telling me that Ellie bit Asher on the shoulder. I hope Asher knows that it was not Ellie being mean. She just got too excited.<br><br>Let him know I'm proud of him for forgiving her. He is such a good brother.<br><br>Santa also wants Asher to know that it is okay when Ellie receives things and you do not. Please appreciate the items that you get. Mom and Dad will always be fair to both of you.<br><br>Santa will see you both soon!" },
+    body:"Dear Buddy and Pixie,<br><br>Today is your last day working from home! After today, I need you both back at the North Pole with your final report.<br><br>Buddy, I have some news. Asher's main gift has hit a delay in the workshop. The elves and I are working very hard to get it finished before Christmas. If Asher keeps behaving and showing amazing Christmas spirit, that might just help us get it done on time!<br><br>Buddy and Pixie, please pay very close attention to Asher and Ellie over the next couple of days. These last days will decide what they get for Christmas.<br><br>Santa will see you both soon!" },
   { id:"msg-1796433957541", showAt:1796433957541, dayOnly:true,
     title:"🎅 A Letter from Santa",
     body:"Dear Elves,<br><br>You did a great job this season, and Santa is very proud of every one of you! I expect you all back at work at the North Pole soon. Maybe, just maybe, I will allow you to work from home once a week.<br><br>Merry Christmas," },
