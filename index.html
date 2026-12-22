@@ -296,7 +296,7 @@ const CONFIG = {
     ["❤️","Christmas Spirit","Rising ↑","good"],
     ["✨","Holiday Kindness","High","good"],
   ],
-  gifts: [["Asher",97],["Elliana",99]],
+  gifts: [["Asher",95],["Elliana",99]],
 };
 /* ===================== */
 
@@ -398,6 +398,9 @@ const msg=$("msg");
 function closeMsg(){msg.classList.remove("show")}
 // Messages list (newest first). dayOnly:true = only visible on the day it was scheduled.
 const MESSAGES=[
+  { id:"asher-listen-ellie-bug-v2", showAt:new Date("2026-12-22T18:30:00-06:00").getTime(), dayOnly:false,
+    title:"🎅 A Letter from Santa",
+    body:"Dear Buddy and Pixie,<br><br>Santa needs Asher to start listening and doing his chores without being asked. We are too close to Christmas for him to end up on the Naughty List!<br><br>The elves and I were so close to finishing his Christmas gift, but his not listening is making it harder to complete.<br><br>Santa also hopes Ellie feels better soon and gets rid of whatever bug she has, so she is ready for Christmas.<br><br>Santa will see you both soon!" },
   { id:"doomsday-chores-v1", showAt:new Date("2026-12-22T11:15:00-06:00").getTime(), dayOnly:false,
     title:"🎅 A Letter from Santa",
     body:"Dear Buddy and Pixie,<br><br>Please tell Asher that Santa is so excited for him to go see Doomsday! He doesn't have to worry about telling you two the ending, since you already know it.<br><br>Buddy and Pixie, I heard Asher had a rough start this morning doing his chores. But he is doing great so far! He decided to shower as soon as Dad asked him to, and that makes Santa very proud.<br><br>Santa will see you both soon!" },
