@@ -398,6 +398,9 @@ const msg=$("msg");
 function closeMsg(){msg.classList.remove("show")}
 // Messages list (newest first). dayOnly:true = only visible on the day it was scheduled.
 const MESSAGES=[
+  { id:"doomsday-chores-v1", showAt:new Date("2026-12-22T11:15:00-06:00").getTime(), dayOnly:false,
+    title:"🎅 A Letter from Santa",
+    body:"Dear Buddy and Pixie,<br><br>Please tell Asher that Santa is so excited for him to go see Doomsday! He doesn't have to worry about telling you two the ending, since you already know it.<br><br>Buddy and Pixie, I heard Asher had a rough start this morning doing his chores. But he is doing great so far! He decided to shower as soon as Dad asked him to, and that makes Santa very proud.<br><br>Santa will see you both soon!" },
   { id:"last-day-wfh-v2", showAt:new Date("2026-12-22T00:00:00-06:00").getTime(), dayOnly:false,
     title:"🎅 A Letter from Santa",
     body:"Dear Buddy and Pixie,<br><br>Today is your last day working from home! After today, I need you both back at the North Pole with your final report.<br><br>Buddy, I have some news. Asher's main gift has hit a delay in the workshop. The elves and I are working very hard to get it finished before Christmas. If Asher keeps behaving and showing amazing Christmas spirit, that might just help us get it done on time!<br><br>Buddy and Pixie, please pay very close attention to Asher and Ellie over the next couple of days. These last days will decide what they get for Christmas.<br><br>Santa will see you both soon!" },
